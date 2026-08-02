@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InsightForge | Dashboard – {{ filename }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dash-body">
+
+<!-- ── Navbar ── -->
+<nav class="navbar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+  <a class="navbar-brand" href="/" style="text-decoration:none;flex-shrink:0;">
+    <i class="bi bi-bar-chart-fill"></i> InsightForge
+  </a>
+  <span class="nav-file d-none d-md-inline" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+    <i class="bi bi-file-earmark-text me-1"></i>{{ filename }}
+  </span>
+  <div class="nav-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/download-cleaned" class="btn-nav btn-green"><i class="bi bi-file-earmark-spreadsheet"></i> Cleaned CSV</a>
+    <a href="/download-report"  class="btn-nav btn-orange"><i class="bi bi-file-earmark-pdf"></i> PDF Report</a>
+    <a href="/download-charts"  class="btn-nav btn-cyan"><i class="bi bi-images"></i> Charts ZIP</a>
+    <a href="/"                 class="btn-nav btn-primary-nav"><i class="bi bi-upload"></i> New Dataset</a>
+  </div>
+</nav>
+
+<div style="max-width:1400px;margin:0 auto;padding:0 20px 60px;">
+
+<!-- Flash -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div style="padding-top:16px;">
+  {% for cat, msg in messages %}
+  <div class="alert alert-{{ cat if cat != 'message' else 'info' }}" style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;">
+    <span>{{ msg }}</span>
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;color:inherit;cursor:pointer;">✕</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- ── 1. KPI Cards ── -->
+<div class="sec-hdr"><i class="bi bi-clipboard-data"></i> Dataset Overview</div>
+<div class="kpi-grid">
+  {% for key, val in summary.items() %}
+  <div class="kpi">
+    <div class="kpi-v">{{ val }}</div>
+    <div class="kpi-l">{{ key }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ── 2. Cleaning Report ── -->
+<div class="sec-hdr"><i class="bi bi-broom"></i> Data Cleaning Report</div>
+<div class="clean-grid">
+  {% for key, val in cleaning_report.items() %}
+  <div class="clean-c">
+    <div class="clean-v">{{ val }}</div>
+    <div class="clean-k">{{ key }}</div>
+  </div>
+  {% endfor %}
+</div>
+<!-- Cleaning Download Button -->
+<div style="margin-top:14px;">
+  <a href="/download-cleaned" class="btn-nav btn-green" style="font-size:.85rem;">
+    <i class="bi bi-download"></i> Download Cleaned Dataset
+  </a>
+</div>
+
+<!-- ── 3. Column Types & Missing ── -->
+<div class="sec-hdr"><i class="bi bi-columns-gap"></i> Column Info</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+
+  <div class="panel">
+    <div class="panel-hdr"><i class="bi bi-tags"></i> Column Data Types</div>
+    <div class="panel-body">
+      <div style="display:flex;flex-wrap:wrap;">
+        {% for col, dtype in datatypes.items() %}
+        <span class="col-badge {% if 'int' in dtype or 'float' in dtype %}b-num{% elif 'datetime' in dtype %}b-date{% else %}b-cat{% endif %}">
+          {{ col }} <span style="opacity:.6;margin-left:4px;">({{ dtype }})</span>
+        </span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hdr"><i class="bi bi-exclamation-triangle"></i> Missing Values</div>
+    <div class="panel-body">
+      {% if missing %}
+      <table class="dark-table">
+        <thead><tr><th>Column</th><th>Count</th><th>Distribution</th></tr></thead>
+        <tbody>
+          {% for col, cnt in missing.items() %}
+          {% set pct = (cnt / summary.get('Rows',1) * 100) | round(1) %}
+          <tr>
+            <td>{{ col }}</td>
+            <td style="color:var(--yellow);font-weight:600;">{{ cnt }}</td>
+            <td>
+              <div class="missing-bar-wrap">
+                <div class="missing-bar" style="width:{{ [pct,100]|min }}%;"></div>
+              </div>
+              <span style="font-size:.72rem;color:var(--muted);">{{ pct }}%</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div style="text-align:center;padding:24px 0;color:var(--green);">
+        <i class="bi bi-check-circle-fill" style="font-size:2rem;"></i>
+        <p style="margin-top:8px;font-weight:600;">No missing values!</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- ── 4. Descriptive Statistics ── -->
+<div class="sec-hdr"><i class="bi bi-calculator"></i> Descriptive Statistics</div>
+<div class="panel">
+  <div class="panel-hdr" style="justify-content:space-between;">
+    <span><i class="bi bi-table"></i> Numeric Column Statistics</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <label style="font-size:.8rem;color:var(--muted);">Filter:</label>
+      <select class="dark-select" id="stat-filter">
+        <option value="all">All Columns</option>
+        {% for col in statistics.keys() %}
+        <option value="{{ col }}">{{ col }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="panel-body" style="padding:0;overflow-x:auto;">
+    {% if statistics %}
+    <table class="dark-table" id="stats-table">
+      <thead>
+        <tr>
+          <th>Column</th><th>Count</th><th>Mean</th><th>Median</th><th>Mode</th>
+          <th>Std Dev</th><th>Variance</th><th>Min</th><th>Max</th><th>Range</th>
+          <th>Skewness</th><th>Kurtosis</th><th>Q1</th><th>Q3</th><th>IQR</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for col, v in statistics.items() %}
+        <tr class="stat-row" data-col="{{ col }}">
+          <td><strong style="color:var(--p2);">{{ col }}</strong></td>
+          <td>{{ v.get('Count','') }}</td>
+          <td>{{ v.get('Mean','') }}</td>
+          <td>{{ v.get('Median','') }}</td>
+          <td>{{ v.get('Mode','') }}</td>
+          <td>{{ v.get('Std Dev','') }}</td>
+          <td>{{ v.get('Variance','') }}</td>
+          <td>{{ v.get('Min','') }}</td>
+          <td>{{ v.get('Max','') }}</td>
+          <td>{{ v.get('Range','') }}</td>
+          <td style="color:{% if v.get('Skewness',0)|float > 0.5 or v.get('Skewness',0)|float < -0.5 %}var(--yellow){% else %}var(--text){% endif %};">
+            {{ v.get('Skewness','') }}
+          </td>
+          <td>{{ v.get('Kurtosis','') }}</td>
+          <td>{{ v.get('Q1 (25%)','') }}</td>
+          <td>{{ v.get('Q3 (75%)','') }}</td>
+          <td>{{ v.get('IQR','') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="padding:20px;color:var(--muted);">No numeric columns found.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── 5. Categorical Statistics ── -->
+{% if cat_statistics %}
+<div class="sec-hdr"><i class="bi bi-tags"></i> Categorical Statistics</div>
+<div class="panel">
+  <div class="panel-hdr"><i class="bi bi-list-ul"></i> Categorical Column Summary</div>
+  <div class="panel-body" style="padding:0;overflow-x:auto;">
+    <table class="dark-table">
+      <thead><tr><th>Column</th><th>Unique Values</th><th>Most Frequent</th><th>Missing</th></tr></thead>
+      <tbody>
+        {% for col, v in cat_statistics.items() %}
+        <tr>
+          <td><strong style="color:var(--orange);">{{ col }}</strong></td>
+          <td>{{ v.get('Unique Values','') }}</td>
+          <td><span style="background:rgba(52,211,153,.15);color:var(--green);padding:3px 10px;border-radius:99px;font-size:.75rem;font-weight:600;">{{ v.get('Most Frequent','') }}</span></td>
+          <td>{{ v.get('Missing Values','') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── 6. Interactive Charts ── -->
+<div class="sec-hdr"><i class="bi bi-bar-chart-line"></i> Interactive Charts</div>
+
+<!-- Action Buttons -->
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+  <a href="/download-charts" class="btn-nav btn-cyan"><i class="bi bi-download"></i> Download All Charts (ZIP)</a>
+</div>
+
+<!-- Chart Tabs -->
+<div class="chart-tabs">
+  {% if charts.get('histogram') %}<a class="c-tab active" data-target="ch-histogram" href="#"><i class="bi bi-bar-chart"></i> Histogram</a>{% endif %}
+  {% if charts.get('boxplot')   %}<a class="c-tab" data-target="ch-boxplot"   href="#"><i class="bi bi-box"></i> Box Plot</a>{% endif %}
+  {% if charts.get('bar')       %}<a class="c-tab" data-target="ch-bar"       href="#"><i class="bi bi-bar-chart-steps"></i> Bar Chart</a>{% endif %}
+  {% if charts.get('pie')       %}<a class="c-tab" data-target="ch-pie"       href="#"><i class="bi bi-pie-chart"></i> Pie Chart</a>{% endif %}
+  {% if charts.get('scatter')   %}<a class="c-tab" data-target="ch-scatter"   href="#"><i class="bi bi-scatter-chart"></i> Scatter</a>{% endif %}
+  {% if charts.get('line')      %}<a class="c-tab" data-target="ch-line"      href="#"><i class="bi bi-graph-up"></i> Line</a>{% endif %}
+  {% if charts.get('heatmap')   %}<a class="c-tab" data-target="ch-heatmap"   href="#"><i class="bi bi-grid-3x3"></i> Heatmap</a>{% endif %}
+  {% if charts.get('multi_histogram') %}<a class="c-tab" data-target="ch-multi" href="#"><i class="bi bi-grid"></i> Overview</a>{% endif %}
+</div>
+
+<div class="panel" style="overflow:hidden;">
+  {% if charts.get('histogram') %}
+  <div class="chart-wrap active" id="ch-histogram">
+    <iframe src="/charts/{{ charts.histogram }}" class="chart-frame"></iframe>
+  </div>
+  {% endif %}
+  {% if charts.get('boxplot') %}
+  <div class="chart-wrap" id="ch-boxplot">
+    <iframe src="/charts/{{ charts.boxplot }}" class="chart-frame"></iframe>
+  </div>
+  {% endif %}
+  {% if charts.get('bar') %}
+  <div class="chart-wrap" id="ch-bar">
+    <iframe src="/charts/{{ charts.bar }}" class="chart-frame"></iframe>
+  </div>
+  {% endif %}
+  {% if charts.get('pie') %}
+  <div class="chart-wrap" id="ch-pie">
+    <iframe src="/charts/{{ charts.pie }}" class="chart-frame"></iframe>
+  </div>
+  {% endif %}
+  {% if charts.get('scatter') %}
+  <div class="chart-wrap" id="ch-scatter">
+    <iframe src="/charts/{{ charts.scatter }}" class="chart-frame"></iframe>
+  </div>
+  {% endif %}
+  {% if charts.get('line') %}
+  <div class="chart-wrap" id="ch-line">
+    <iframe src="/charts/{{ charts.line }}" class="chart-frame"></iframe>
+  </div>
+  {% endif %}
+  {% if charts.get('heatmap') %}
+  <div class="chart-wrap" id="ch-heatmap">
+    <iframe src="/charts/{{ charts.heatmap }}" class="chart-frame"></iframe>
+  </div>
+  {% endif %}
+  {% if charts.get('multi_histogram') %}
+  <div class="chart-wrap" id="ch-multi">
+    <iframe src="/charts/{{ charts.multi_histogram }}" class="chart-frame chart-frame-tall"></iframe>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── 7. Correlation Matrix ── -->
+{% if correlation %}
+<div class="sec-hdr"><i class="bi bi-grid-1x2"></i> Correlation Matrix</div>
+<div class="panel">
+  <div class="panel-hdr" style="justify-content:space-between;">
+    <span><i class="bi bi-diagram-3"></i> Pearson Correlation Coefficients</span>
+    <span style="font-size:.75rem;color:var(--muted);">Range: -1 (negative) to +1 (positive)</span>
+  </div>
+  <div class="panel-body">
+    <div class="corr-scroll">{{ correlation | safe }}</div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── 8. Business Insights ── -->
+<div class="sec-hdr"><i class="bi bi-lightbulb"></i> Business Insights &amp; Action Items</div>
+
+<!-- Category Filter -->
+{% if insights %}
+<div class="insight-filters">
+  <button class="ins-btn active" data-cat="all">All Insights</button>
+  {% set seen = [] %}
+  {% for item in insights %}
+    {% set cat = item.category if item is mapping else 'General' %}
+    {% if cat not in seen %}
+      {% if seen.append(cat) %}{% endif %}
+      <button class="ins-btn" data-cat="{{ cat }}">{{ cat }}</button>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Insight Cards -->
+<div id="insights-box">
+  {% for item in insights %}
+  {% set text = item.text if item is mapping else item %}
+  {% set cat  = item.category if item is mapping else 'General' %}
+  <div class="insight-card i-cat-{{ cat | lower | replace(' ','_') }}" data-cat="{{ cat }}">
+    <span class="i-badge">{{ cat }}</span>
+    <p class="i-text">{{ text }}</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Download Row -->
+<div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;">
+  <a href="/download-cleaned" class="btn-nav btn-green" style="font-size:.88rem;padding:10px 22px;">
+    <i class="bi bi-file-earmark-spreadsheet"></i> Download Cleaned CSV
+  </a>
+  <a href="/download-report"  class="btn-nav btn-orange" style="font-size:.88rem;padding:10px 22px;">
+    <i class="bi bi-file-earmark-pdf"></i> Download PDF Report
+  </a>
+  <a href="/download-charts"  class="btn-nav btn-cyan" style="font-size:.88rem;padding:10px 22px;">
+    <i class="bi bi-images"></i> Download Charts ZIP
+  </a>
+  <a href="/"                 class="btn-nav" style="font-size:.88rem;padding:10px 22px;">
+    <i class="bi bi-arrow-repeat"></i> Analyze New Dataset
+  </a>
+</div>
+
+</div><!-- /container -->
+
+<!-- Back to top -->
+<button id="back-top" title="Back to top"><i class="bi bi-arrow-up"></i></button>
+
+<footer class="site-footer">
+  © 2026 <strong style="color:var(--text);">InsightForge Analytics</strong> · Week 1 Task – Dataset Analysis &amp; Reporting
+</footer>
+
+<script>
+// ── Chart tabs ──────────────────────────────────────────
+document.querySelectorAll('.c-tab').forEach(tab => {
+  tab.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('.c-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.chart-wrap').forEach(f => f.classList.remove('active'));
+    tab.classList.add('active');
+    const target = document.getElementById(tab.dataset.target);
+    if (target) target.classList.add('active');
+  });
+});
+
+// ── Stats filter ───────────────────────────────────────
+const sf = document.getElementById('stat-filter');
+if (sf) sf.addEventListener('change', function() {
+  document.querySelectorAll('.stat-row').forEach(r => {
+    r.style.display = (this.value === 'all' || r.dataset.col === this.value) ? '' : 'none';
+  });
+});
+
+// ── Insight filters ────────────────────────────────────
+document.querySelectorAll('.ins-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.ins-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    const cat = this.dataset.cat;
+    document.querySelectorAll('#insights-box .insight-card').forEach(c => {
+      c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none';
+    });
+  });
+});
+
+// ── Back to top ────────────────────────────────────────
+const bt = document.getElementById('back-top');
+window.addEventListener('scroll', () => {
+  bt.style.display = window.scrollY > 400 ? 'flex' : 'none';
+});
+bt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

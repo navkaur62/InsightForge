@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InsightForge v3 | Data Analytics</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar" style="display:flex;align-items:center;justify-content:space-between;">
+  <a class="navbar-brand" href="/" style="text-decoration:none;">
+    <i class="bi bi-bar-chart-fill"></i> InsightForge
+  </a>
+  <span style="color:var(--muted);font-size:.82rem;">Explore · Understand · Communicate</span>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div style="max-width:900px;margin:0 auto;padding:0 24px;text-align:center;position:relative;">
+    <div class="hero-badge"><i class="bi bi-lightning-charge-fill"></i> AI-Powered Data Analytics Platform</div>
+    <h1 class="hero-title" style="margin:20px 0 16px;">Dataset Analysis<br>&amp; Reporting</h1>
+    <p class="hero-sub mb-5">Upload any CSV or Excel file — instant cleaning, statistics,<br>7 chart types &amp; business insights in seconds.</p>
+    <div class="pill-row">
+      <span class="pill"><i class="bi bi-broom" style="color:var(--green)"></i> Smart Cleaning</span>
+      <span class="pill"><i class="bi bi-calculator" style="color:var(--p2)"></i> 13 Statistics</span>
+      <span class="pill"><i class="bi bi-bar-chart" style="color:var(--accent)"></i> 8 Chart Types</span>
+      <span class="pill"><i class="bi bi-lightbulb" style="color:var(--yellow)"></i> AI Insights</span>
+      <span class="pill"><i class="bi bi-file-earmark-pdf" style="color:var(--orange)"></i> PDF Export</span>
+    </div>
+  </div>
+</div>
+
+<!-- Flash Messages -->
+<div style="max-width:760px;margin:16px auto;padding:0 20px;">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}{% for cat, msg in messages %}
+  <div class="alert alert-{{ cat if cat != 'message' else 'info' }}" style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;">
+    <span>{{ msg }}</span>
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;color:inherit;cursor:pointer;font-size:1.1rem;">✕</button>
+  </div>
+  {% endfor %}{% endif %}{% endwith %}
+</div>
+
+<!-- Upload Card -->
+<div class="upload-wrap">
+  <div class="upload-card">
+    <div class="upload-card-body">
+
+      <div id="drop-zone" class="drop-zone">
+        <div class="drop-icon"><i class="bi bi-cloud-arrow-up-fill"></i></div>
+        <p class="drop-text">Drag &amp; Drop Your Dataset Here</p>
+        <p class="drop-sub">or click to browse files</p>
+        <p id="file-chosen" class="file-chosen" style="display:none;"></p>
+      </div>
+
+      <form id="upload-form" action="/upload" method="POST" enctype="multipart/form-data">
+        <input type="file" id="file-input" name="file" accept=".csv,.xlsx,.xls" style="display:none;" required>
+        <div style="display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap;">
+          <button type="button" id="browse-btn" class="btn-outline-upload">
+            <i class="bi bi-folder2-open"></i> Browse File
+          </button>
+          <button type="submit" id="upload-btn" class="btn-upload" disabled>
+            <i class="bi bi-cpu"></i> Analyze Dataset
+          </button>
+        </div>
+        <p style="text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px;">
+          Supports: <strong style="color:var(--text);">CSV · XLSX · XLS</strong>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="feature-grid" style="margin-top:40px;">
+    <div class="f-card">
+      <div class="f-icon fi-purple"><i class="bi bi-broom"></i></div>
+      <div class="f-title">Data Cleaning</div>
+      <div class="f-desc">Removes duplicates, fills missing, trims whitespace, detects outliers via IQR.</div>
+    </div>
+    <div class="f-card">
+      <div class="f-icon fi-green"><i class="bi bi-calculator"></i></div>
+      <div class="f-title">13 Statistics</div>
+      <div class="f-desc">Mean, median, std, variance, skewness, kurtosis, IQR, Q1, Q3, range &amp; more.</div>
+    </div>
+    <div class="f-card">
+      <div class="f-icon fi-cyan"><i class="bi bi-graph-up"></i></div>
+      <div class="f-title">8 Chart Types</div>
+      <div class="f-desc">Histogram, Box, Bar, Pie, Scatter, Line, Heatmap &amp; Multi-Overview.</div>
+    </div>
+    <div class="f-card">
+      <div class="f-icon fi-orange"><i class="bi bi-lightbulb"></i></div>
+      <div class="f-title">AI Insights</div>
+      <div class="f-desc">5+ business insights with action items, auto-categorized by type.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="overlay" class="overlay" style="display:none;">
+  <div class="overlay-card">
+    <div class="overlay-spinner"></div>
+    <h5 id="overlay-msg" style="color:var(--text);font-weight:700;margin-bottom:8px;">Reading dataset…</h5>
+    <p style="color:var(--muted);font-size:.85rem;">Cleaning · Statistics · Charts · Insights</p>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer" style="margin-top:40px;">
+  © 2026 <strong style="color:var(--text);">InsightForge Analytics</strong> · ReadyNest Corp Week 1 Task
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
