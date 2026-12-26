@@ -133,35 +133,35 @@
 ## 📸 Dashboard Preview
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
+┌──────────────────────────────────────────────────────────────────────┐
 │  🔷 InsightForge        hotel_booking.csv   📥 CSV  📄 PDF  📦 ZIP │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│  📋 Dataset Overview                                             │
-│  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐       │
-│  │119k  │ │  32  │ │  0   │ │  4   │ │  28  │ │0.5MB │       │
-│  │Rows  │ │Cols  │ │Miss  │ │Num   │ │Cat   │ │Mem   │       │
-│  └──────┘ └──────┘ └──────┘ └──────┘ └──────┘ └──────┘       │
-│                                                                  │
-│  🧹 Cleaning Report                                              │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐          │
-│  │    0     │ │   488    │ │   Yes    │ │   17     │          │
-│  │Dupes Out │ │Miss Fill │ │Whitespace│ │ Outliers │          │
-│  └──────────┘ └──────────┘ └──────────┘ └──────────┘          │
-│                                                                  │
-│  📈 Interactive Charts                                           │
-│  [Histogram] [Box Plot] [Bar] [Pie] [Scatter] [Line] [Heatmap] │
-│  ┌─────────────────────────────────────────────────────────┐   │
-│  │                  📊 Plotly Chart Area                   │   │
-│  │              (Interactive, Zoomable, Hoverable)         │   │
-│  └─────────────────────────────────────────────────────────┘   │
-│                                                                  │
-│  💡 Business Insights    [All] [Quality] [Action] [Correlation] │
-│  ├─ 📋 Dataset contains 119,390 records across 32 attributes    │
-│  ├─ ✅ Data quality is excellent – zero missing values          │
-│  ├─ 🔗 Strongest correlation: stays_weekend ↔ stays_week       │
-│  └─ 💡 Action: Apply log transform to highly skewed columns     │
-└─────────────────────────────────────────────────────────────────┘
+├──────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  📋 Dataset Overview                                                 │
+│  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐               │
+│  │119k  │ │  32  │ │  0   │ │  4   │ │  28  │ │0.5MB │               │
+│  │Rows  │ │Cols  │ │Miss  │ │Num   │ │Cat   │ │Mem   │               │
+│  └──────┘ └──────┘ └──────┘ └──────┘ └──────┘ └──────┘               │
+│                                                                      │
+│  🧹 Cleaning Report                                                 │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐                │
+│  │    0     │ │   488    │ │   Yes    │ │   17     │                │
+│  │Dupes Out │ │Miss Fill │ │Whitespace│ │ Outliers │                │
+│  └──────────┘ └──────────┘ └──────────┘ └──────────┘                │
+│                                                                     │
+│  📈 Interactive Charts                                             │
+│  [Histogram] [Box Plot] [Bar] [Pie] [Scatter] [Line] [Heatmap]      │
+│  ┌─────────────────────────────────────────────────────────┐        │
+│  │                  📊 Plotly Chart Area                   │       │
+│  │              (Interactive, Zoomable, Hoverable)         │       │
+│  └─────────────────────────────────────────────────────────┘       │
+│                                                                    │
+│  💡 Business Insights    [All] [Quality] [Action] [Correlation]    │
+│  ├─ 📋 Dataset contains 119,390 records across 32 attributes       │
+│  ├─ ✅ Data quality is excellent – zero missing values             │
+│  ├─ 🔗 Strongest correlation: stays_weekend ↔ stays_week           │
+│  └─ 💡 Action: Apply log transform to highly skewed columns        │
+└─────────────────────────────────────────────────────────────────────
 ```
 
 ---
